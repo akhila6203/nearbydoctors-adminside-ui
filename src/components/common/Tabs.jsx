@@ -1,0 +1,4 @@
+export default function Tabs({ tabs, active, onChange, counts = {} }) {
+  return <div className="mb-4 flex gap-1 overflow-x-auto border-b">{tabs.map((t) => <button key={t} onClick={() => onChange(t)} className={`whitespace-nowrap border-b-2 px-4 py-2.5 font-semibold ${t === active ? "border-brand text-brand" : "border-transparent text-slate-500 hover:text-navy"}`}>{t}{counts[t] > 0 && <span className="ml-2 rounded-full bg-[#E64B36] px-2 py-0.5 text-xs text-white">{counts[t]}</span>}</button>)}</div>;
+}
+export const Info = ({ items }) => <dl className="grid gap-3 sm:grid-cols-2">{items.filter(([, v]) => v).map(([k, v]) => <div key={k} className="min-w-0 rounded-xl border border-slate-200 p-3"><dt className="text-sm text-slate-500">{k}</dt><dd className="mt-1 break-words font-semibold text-navy">{v}</dd></div>)}</dl>;

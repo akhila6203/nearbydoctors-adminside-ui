@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17324D; background: #F5F8FA; font-synthesis: none; }
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; margin: 0; }
+body { min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+@layer components {
+  .admin-card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft; }
+  .admin-input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/10; }
+  .admin-btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50; }
+  .admin-btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand/40 hover:bg-brand-light hover:text-brand-dark; }
+  .table-th { @apply whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .table-td { @apply whitespace-nowrap px-4 py-3.5 text-sm text-slate-600; }
+}
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+@layer components { .icon-btn { @apply rounded-lg p-2 hover:bg-brand-light; } }
+.rich { line-height: 1.7; }
+.rich h1 { font-size: 1.9rem; font-weight: 800; margin: .8rem 0 .5rem; }
+.rich h2 { font-size: 1.4rem; font-weight: 700; margin: .8rem 0 .4rem; }
+.rich h3 { font-size: 1.15rem; font-weight: 700; margin: .7rem 0 .3rem; }
+.rich p { margin: .5rem 0; }
+.rich ul { list-style: disc; padding-left: 1.5rem; margin: .5rem 0; }
+.rich ol { list-style: decimal; padding-left: 1.5rem; margin: .5rem 0; }
+.rich blockquote { border-left: 4px solid #00866A; background: #EAF7F2; padding: .5rem 1rem; margin: .6rem 0; }
+.rich pre { background: #0f172a; color: #e2e8f0; padding: .75rem 1rem; border-radius: .75rem; overflow-x: auto; }
+.rich a { color: #0B4A82; text-decoration: underline; }
+.rich img { max-width: 100%; height: auto; border-radius: .5rem; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* @tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17324D; background: #F5F8FA; font-synthesis: none; }
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; margin: 0; }
+body { min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+@layer components {
+  .admin-card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft; }
+  .admin-input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/10; }
+  .admin-btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50; }
+  .admin-btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand/40 hover:bg-brand-light hover:text-brand-dark; }
+  .table-th { @apply whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .table-td { @apply whitespace-nowrap px-4 py-3.5 text-sm text-slate-600; }
+}
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+@layer components { .icon-btn { @apply rounded-lg p-2 hover:bg-brand-light; } }
+.rich h2 { font-size: 1.4rem; font-weight: 700; margin: .6rem 0; }
+.rich ul { list-style: disc; padding-left: 1.4rem; }
+.rich ol { list-style: decimal; padding-left: 1.4rem; } */

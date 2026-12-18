@@ -1,0 +1,6 @@
+import { get, label, isImg, HIDE } from "../../utils/storage";
+export default function DetailsView({ row, withHistory }) {
+  const history = ["nd_appointments", "nd_quote_requests", "nd_second_opinions"].map((k) => [k.slice(3).replace(/_/g, " "), get(k).filter((r) => { const s = JSON.stringify(r); return s.includes(row.id) || (row.email && s.includes(row.email)); })]);
+  return <><dl className="grid gap-3 sm:grid-cols-2">{Object.entries(row).filter(([k, v]) => !HIDE.test(k) && v !== "" && v != null).map(([k, v]) => <div key={k} className="min-w-0 rounded-xl border border-slate-200 p-3"><dt className="text-xs text-slate-500">{label(k)}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-base font-semibold text-navy">{isImg(v) ? <img src={v} alt="" className="h-24" /> : typeof v === "object" ? Object.entries(v).map(([n, x]) => `${label(n)}: ${Array.isArray(x) ? x.length + " item(s)" : x}`).join("\n") : String(v)}</dd></div>)}</dl>
+            {withHistory && history.map(([name, list]) => <div key={name} className="rounded-xl bg-brand-light p-3 text-xs"><b className="capitalize">{name} ({list.length})</b>{list.map((r, i) => <p key={i} className="mt-2 break-words">{Object.entries(r).filter(([k, v]) => !HIDE.test(k) && typeof v !== "object").map(([k, v]) => `${label(k)}: ${v}`).join(" | ")}</p>)}</div>)}</>;
+}
