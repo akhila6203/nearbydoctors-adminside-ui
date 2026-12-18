@@ -7,11 +7,11 @@ import { get, put, label, HIDE } from "../../utils/storage";
 import { when } from "../../utils/people";
 
 const CFG = {
-  appointments: { key: "nd_appointments", one: "Appointment", states: ["Pending", "Upcoming", "Completed", "Cancelled", "Rejected"], ongoing: ["Pending", "Upcoming"] },
+  appointments: { key: "nd_appointments", one: "Appointment", states: ["Pending", "Fixed", "Continuous", "Completed", "Cancelled", "Rejected"], ongoing: ["Pending", "Fixed", "Continuous"] },
   quotes: { key: "nd_quote_requests", one: "Quote request", states: ["awaiting", "quoted", "accepted", "declined"], ongoing: ["awaiting", "quoted"] },
   opinions: { key: "nd_second_opinions", one: "Second opinion", states: ["Submitted", "Reviewing", "Completed"], ongoing: ["Submitted", "Reviewing"] },
 };
-const STAGE = { Pending: { stage: "pending", cancelled: false }, Upcoming: { stage: "fixed", cancelled: false }, Completed: { stage: "completed", cancelled: false }, Cancelled: { cancelled: true }, Rejected: { stage: "rejected", cancelled: false } };
+const STAGE = { Pending: { stage: "pending", cancelled: false }, Fixed: { stage: "fixed", cancelled: false }, Continuous: { stage: "continuous", cancelled: false }, Completed: { stage: "completed", cancelled: false }, Cancelled: { cancelled: true }, Rejected: { stage: "rejected", cancelled: false } };
 const flat = (o, p = "") => Object.entries(o || {}).flatMap(([k, v]) => HIDE.test(k) || k === "files" ? [] : Array.isArray(v) ? [[p + label(k), v.map((x) => typeof x === "object" ? x.name || x.text || JSON.stringify(x) : x).join(", ")]] : v && typeof v === "object" ? flat(v, label(k) + " - ") : [[p + label(k), String(v ?? "")]]);
 const statusOf = (k, r) => r.status || (k === "quotes" ? "awaiting" : "Submitted");
 const nameOf = (r) => r.name || r.patientName || r.patient?.name || "";
@@ -30,7 +30,7 @@ export default function RequestsTab({ kind, all, onChange }) {
   const openEdit = (k, r, followUp) => setEdit({ kind: k, row: r, followUp, status: statusOf(k, r), date: r.date || "", time: r.time || "", mode: r.mode || "online", note: r.adminNote || "" });
   const saveEdit = () => {
     const { kind: k, row, followUp } = edit;
-    if (followUp) write(k, [{ ...row, ref: "ND" + Date.now().toString().slice(-6), reason: "Follow-up", followUpOf: row.ref, ...STAGE.Upcoming, date: edit.date, time: edit.time, mode: edit.mode, createdAt: new Date().toISOString() }, ...get(CFG[k].key)]);
+    if (followUp) write(k, [{ ...row, ref: "ND" + Date.now().toString().slice(-6), reason: "Follow-up", followUpOf: row.ref, ...STAGE.Fixed, date: edit.date, time: edit.time, mode: edit.mode, createdAt: new Date().toISOString() }, ...get(CFG[k].key)]);
     else patch(k, row, { adminNote: edit.note, ...(k === "appointments" ? { date: edit.date, time: edit.time, mode: edit.mode, ...STAGE[edit.status] } : { status: edit.status }) });
     setEdit(null); setPop(null);
   };
@@ -45,8 +45,8 @@ export default function RequestsTab({ kind, all, onChange }) {
       <button title="View" className="icon-btn" onClick={() => setPop({ kind, row: r })}><Eye size={17} /></button>
       <button title="Edit" className="icon-btn" onClick={() => openEdit(kind, r)}><Pencil size={17} /></button>
       <button title="Delete" className="icon-btn text-[#E64B36]" onClick={() => del(kind, r)}><Trash2 size={17} /></button>
-      {kind === "appointments" && r.status === "Pending" && <button className={small} onClick={() => patch(kind, r, STAGE.Upcoming)}>Approve</button>}
-      {kind === "appointments" && r.status === "Upcoming" && <button className={small} onClick={() => patch(kind, r, STAGE.Completed)}>Complete</button>}
+      {kind === "appointments" && r.status === "Pending" && <button className={small} onClick={() => patch(kind, r, STAGE.Fixed)}>Approve</button>}
+      {kind === "appointments" && r.status === "Fixed" && <button className={small} onClick={() => patch(kind, r, STAGE.Completed)}>Complete</button>}
       {kind === "appointments" && r.status === "Completed" && <button className={small} onClick={() => openEdit(kind, r, true)}>Follow-up</button>}
     </div> },
   ];

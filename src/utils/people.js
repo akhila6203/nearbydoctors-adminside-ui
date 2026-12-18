@@ -3,7 +3,7 @@ import { get, put } from "./storage";
 const today = () => new Date().toLocaleDateString("en-CA");
 const has = (r, u) => { const s = JSON.stringify(r); return (u.id && s.includes(`"${u.id}"`)) || (u.name && s.includes(u.name)) || (u.email && s.includes(u.email)); };
 export const section = (u, k) => u[k] || u.extra?.[k] || [];
-export const apptStatus = (a) => a.cancelled ? "Cancelled" : a.stage === "rejected" ? "Rejected" : a.stage === "completed" || (a.date && a.date < today()) ? "Completed" : a.stage === "pending" ? "Pending" : "Upcoming";
+export const apptStatus = (a) => a.cancelled ? "Cancelled" : ({ rejected: "Rejected", completed: "Completed", continuous: "Continuous", fixed: "Fixed" })[a.stage] || "Pending";
 export const approvalOf = (u) => u.approval || "pending";
 
 export const unseen = (u, rec = recordsOf(u)) => {

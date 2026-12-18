@@ -1,26 +1,35 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
+import DataTable from "../../components/common/DataTable";
 import StatusBadge from "../../components/common/StatusBadge";
 import { get } from "../../utils/storage";
 import { approvalOf, recordsOf } from "../../utils/people";
 
 const day = (d) => String(d || "").slice(0, 10);
 const MODES = ["All time", "Date", "Date range", "Month", "Year"];
+const TYPES = ["Registration", "Appointment", "Quote", "Second opinion", "Blog"];
 
 export default function DoctorActivities() {
   const [q, setQ] = useState("");
+  const [type, setType] = useState("All");
   const [mode, setMode] = useState("All time");
   const [v, setV] = useState({ date: "", from: "", to: "", month: "", year: String(new Date().getFullYear()) });
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
-  const doctors = get("nd_users").filter((u) => u.role === "doctor");
-  const all = doctors.flatMap((d) => [{ doctor: d.name, type: "Registration", text: "Submitted profile for approval", at: d.createdAt, status: approvalOf(d) }, ...recordsOf(d).log.map((l) => ({ ...l, doctor: d.name }))]).filter((r) => r.at);
-  const inRange = (r) => { const x = day(r.at);
-    return mode === "Date" ? !v.date || x === v.date : mode === "Date range" ? (!v.from || x >= v.from) && (!v.to || x <= v.to) : mode === "Month" ? !v.month || x.startsWith(v.month) : mode === "Year" ? !v.year || x.startsWith(v.year) : true; };
-  const rows = all.filter((r) => inRange(r) && JSON.stringify(r).toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.at.localeCompare(a.at));
-  const days = [...new Set(rows.map((r) => day(r.at)))];
-  const inp = "admin-input sm:!w-auto";
+  const all = get("nd_users").filter((u) => u.role === "doctor").flatMap((d) => [{ doctor: d.name, type: "Registration", text: "Submitted profile for approval", at: d.createdAt, status: approvalOf(d) }, ...recordsOf(d).log.map((l) => ({ ...l, doctor: d.name }))]).filter((r) => r.at);
+  const inRange = (r) => { const x = day(r.at); return mode === "Date" ? !v.date || x === v.date : mode === "Date range" ? (!v.from || x >= v.from) && (!v.to || x <= v.to) : mode === "Month" ? !v.month || x.startsWith(v.month) : mode === "Year" ? !v.year || x.startsWith(v.year) : true; };
+  const rows = all.filter((r) => inRange(r) && (type === "All" || r.type === type) && JSON.stringify(r).toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.at.localeCompare(a.at)).map((r, i) => ({ ...r, id: i }));
+  const inp = "admin-input lg:!w-auto";
+  const cols = [
+    { key: "date", label: "Date", render: (r) => <span className="whitespace-nowrap font-semibold text-navy">{new Date(r.at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</span> },
+    { key: "time", label: "Time", render: (r) => new Date(r.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) },
+    { key: "doctor", label: "Doctor", render: (r) => <b className="text-navy">{r.doctor}</b> },
+    { key: "type", label: "Activity", render: (r) => <span className="rounded-full bg-brand-light px-3 py-1 text-sm font-semibold text-brand">{r.type}</span> },
+    { key: "text", label: "Details", render: (r) => <span className="block max-w-[320px] truncate">{r.text}</span> },
+    { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status || "-"} /> },
+  ];
 
   return <>
+    <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">{TYPES.map((t) => <button key={t} onClick={() => setType(type === t ? "All" : t)} className={`rounded-2xl border p-3 text-left transition ${type === t ? "border-brand bg-brand text-white" : "border-slate-200 bg-white hover:bg-brand-light"}`}><p className="text-2xl font-extrabold">{all.filter((r) => r.type === t).length}</p><p className="text-sm">{t}</p></button>)}</div>
     <div className="admin-card mb-4 flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
       <label className="relative flex-1"><Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input className="admin-input pl-10" placeholder="Search doctor or activity..." value={q} onChange={(e) => setQ(e.target.value)} /></label>
       <select aria-label="Filter by" className={inp} value={mode} onChange={(e) => setMode(e.target.value)}>{MODES.map((m) => <option key={m}>{m}</option>)}</select>
@@ -29,14 +38,6 @@ export default function DoctorActivities() {
       {mode === "Month" && <input type="month" aria-label="Month" className={inp} value={v.month} onChange={set("month")} />}
       {mode === "Year" && <select aria-label="Year" className={inp} value={v.year} onChange={set("year")}>{Array.from({ length: 6 }, (_, i) => String(new Date().getFullYear() - i)).map((y) => <option key={y}>{y}</option>)}</select>}
     </div>
-    <p className="mb-3 text-slate-500">{rows.length} activities across {days.length} day(s)</p>
-    <div className="space-y-4">{days.map((d) => { const list = rows.filter((r) => day(r.at) === d); return (
-      <section key={d} className="admin-card overflow-hidden">
-        <h3 className="flex items-center justify-between bg-brand-light px-4 py-3 font-bold text-navy"><span>{new Date(d + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</span><span className="text-sm text-brand">{list.length} activities</span></h3>
-        <div className="divide-y divide-slate-100">{list.map((r, i) => <div key={i} className="grid items-center gap-2 px-4 py-3 sm:grid-cols-[90px_1.2fr_1fr_1.5fr_auto]">
-          <span className="text-sm text-slate-500">{new Date(r.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span><b className="truncate text-navy">{r.doctor}</b><span className="font-semibold text-medical">{r.type}</span><span className="truncate text-slate-600">{r.text}</span><StatusBadge status={r.status || "-"} /></div>)}</div>
-      </section>); })}
-      {!days.length && <p className="admin-card p-10 text-center text-slate-500">No activities for this filter.</p>}
-    </div>
+    <DataTable columns={cols} rows={rows} />
   </>;
 }

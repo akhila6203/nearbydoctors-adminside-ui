@@ -9,7 +9,7 @@ import StatusBadge from "../../components/common/StatusBadge";
 import { get } from "../../utils/storage";
 import { recordsOf, when } from "../../utils/people";
 
-const TABS = ["Profile", "Appointments", "Quotes", "Second opinions"];
+const TABS = ["Profile", "Appointments", "Booked for", "Quotes", "Second opinions"];
 
 export default function Patients() {
   const [q, setQ] = useState("");
@@ -17,6 +17,7 @@ export default function Patients() {
   const [tab, setTab] = useState(TABS[0]);
   const rows = get("nd_users").filter((u) => u.role === "patient" && JSON.stringify(u).toLowerCase().includes(q.toLowerCase()));
   const rec = open && recordsOf(open);
+  const people = rec ? Object.values(rec.appointments.reduce((m, a) => { const k = (a.name || a.patientName || "") + "|" + (a.consultFor || "Myself"); m[k] = m[k] || { id: k, name: a.name || a.patientName, relation: a.consultFor || "Myself", visits: 0, last: "" }; m[k].visits++; if (String(a.date) > m[k].last) m[k].last = a.date; return m; }, {})) : [];
   const count = (s) => rec.appointments.filter((a) => a.status === s).length;
   const cols = [
     { key: "name", label: "Patient", render: (r) => <div><p className="font-bold text-navy">{r.name}</p><p className="text-sm text-slate-500">{r.email}</p></div> },
@@ -29,10 +30,11 @@ export default function Patients() {
     <Toolbar search={q} onSearch={setQ} />
     <DataTable columns={cols} rows={rows} />
     {open && <Drawer title={open.name} onClose={() => setOpen(null)}>
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{["Upcoming", "Completed", "Cancelled", "Pending"].map((s) => <div key={s} className="rounded-xl bg-brand-light p-3 text-center"><p className="text-2xl font-extrabold text-brand">{count(s)}</p><p className="text-sm text-navy">{s}</p></div>)}</div>
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">{["Pending", "Fixed", "Continuous", "Completed", "Cancelled"].map((s) => <div key={s} className="rounded-xl bg-brand-light p-3 text-center"><p className="text-2xl font-extrabold text-brand">{count(s)}</p><p className="text-sm text-navy">{s}</p></div>)}</div>
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
       {tab === "Profile" && <Info items={[["Email", open.email], ["Phone", open.phone], ["City", open.city], ["Age", open.age], ["Gender", open.gender], ["Registered (login account)", when(open.createdAt)]]} />}
-      {tab === "Appointments" && <MiniTable rows={rec.appointments} cols={[["doctorName", "Doctor"], ["date", "Date"], ["reason", "Reason"], ["status", "Status"]]} />}
+      {tab === "Appointments" && <MiniTable rows={rec.appointments} cols={[["name", "Patient", (r) => `${r.name || r.patientName} (${r.consultFor || "Myself"})`], ["doctorName", "Doctor"], ["date", "Date", (r) => `${r.date || ""} ${r.slot || ""}`], ["reason", "Reason"], ["status", "Status"]]} />}
+      {tab === "Booked for" && <MiniTable rows={people} cols={[["name", "Patient"], ["relation", "Relation"], ["visits", "Appointments"], ["last", "Last visit"]]} />}
       {tab === "Quotes" && <MiniTable rows={rec.quotes} cols={[["ref", "Ref"], ["doctors", "Doctors", (r) => r.doctors?.map((d) => d.name).join(", ") || "-"], ["createdAt", "Date", (r) => when(r.createdAt)], ["status", "Status"]]} />}
       {tab === "Second opinions" && <MiniTable rows={rec.opinions} cols={[["ref", "Ref"], ["createdAt", "Date", (r) => when(r.createdAt)], ["status", "Status"]]} />}
     </Drawer>}
