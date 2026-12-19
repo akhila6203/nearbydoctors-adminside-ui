@@ -12,7 +12,7 @@ const groups = [
   { label: "Overview", icon: LayoutDashboard, items: [["Dashboard", "/", LayoutDashboard]] },
   { label: "Doctor management", icon: Stethoscope, items: [["Registrations", "/doctors/registrations", FileCheck2], ["Approved doctors", "/doctors/approved", Stethoscope], ["Doctor activities", "/doctors/activities", Activity]] },
   { label: "Patient management", icon: UserRound, items: [["Patients", "/patients", Users], ["Appointments", "/appointments", CalendarDays], ["Quote requests", "/quotes", ClipboardList], ["Second opinions", "/second-opinions", FileText]] },
-  { label: "Website management", icon: Globe2, items: [["Specialists", "/specialities", Stethoscope], ["FAQs", "/faqs", HelpCircle], ["Partners & logos", "/partners", Building2], ["Testimonials", "/testimonials", MessageSquareText], ["SEO management", "/seo", Globe2], ["Store settings", "/settings", Settings]] },
+  { label: "Website management", icon: Globe2, items: [["Specialists", "/specialities", Stethoscope], ["FAQs", "/faqs", HelpCircle], ["Partners & logos", "/partners", Building2], ["Testimonials", "/testimonials", MessageSquareText], ["Second opinion services", "/so-services", Stethoscope], ["Second opinion reviews", "/so-reviews", MessageSquareText], ["SEO management", "/seo", Globe2], ["Store settings", "/settings", Settings]] },
   { label: "Administration", icon: ShieldCheck, items: [["Reports", "/reports", ChartNoAxesCombined], ["Notifications", "/notifications", Bell]] },
 ];
 const link = ({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-brand text-white" : "text-blue-100 hover:bg-white/10"}`;
@@ -55,7 +55,8 @@ export default function AdminSidebar({ open, onClose }) {
 
 
 
-// import { useState } from "react";
+
+// import { useEffect, useState } from "react";
 // import { logout } from "../../utils";
 // import { NavLink, useLocation } from "react-router-dom";
 // import {
@@ -67,7 +68,7 @@ export default function AdminSidebar({ open, onClose }) {
 
 // const groups = [
 //   { label: "Overview", icon: LayoutDashboard, items: [["Dashboard", "/", LayoutDashboard]] },
-//   { label: "Doctor management", icon: Stethoscope, items: [["Registrations", "/doctors/registrations", FileCheck2], ["Approved doctors", "/doctors/approved", Stethoscope], ["Doctor activities", "/doctors/activities", Activity], ["Doctor blogs", "/doctors/blogs", BookOpenText], ["Doctor videos", "/doctors/videos", Activity], ["Doctor testimonials", "/doctors/testimonials", MessageSquareText]] },
+//   { label: "Doctor management", icon: Stethoscope, items: [["Registrations", "/doctors/registrations", FileCheck2], ["Approved doctors", "/doctors/approved", Stethoscope], ["Doctor activities", "/doctors/activities", Activity]] },
 //   { label: "Patient management", icon: UserRound, items: [["Patients", "/patients", Users], ["Appointments", "/appointments", CalendarDays], ["Quote requests", "/quotes", ClipboardList], ["Second opinions", "/second-opinions", FileText]] },
 //   { label: "Website management", icon: Globe2, items: [["Specialists", "/specialities", Stethoscope], ["FAQs", "/faqs", HelpCircle], ["Partners & logos", "/partners", Building2], ["Testimonials", "/testimonials", MessageSquareText], ["SEO management", "/seo", Globe2], ["Store settings", "/settings", Settings]] },
 //   { label: "Administration", icon: ShieldCheck, items: [["Reports", "/reports", ChartNoAxesCombined], ["Notifications", "/notifications", Bell]] },
@@ -75,8 +76,13 @@ export default function AdminSidebar({ open, onClose }) {
 // const link = ({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-brand text-white" : "text-blue-100 hover:bg-white/10"}`;
 
 // export default function AdminSidebar({ open, onClose }) {
-//   const { pathname } = useLocation();
+//   const { pathname, state } = useLocation();
 //   const [group, setGroup] = useState(() => groups.find((g) => g.items.some((i) => i[1] === pathname))?.label || "Overview");
+//   useEffect(() => {
+//     const g = groups.find((x) => x.items.some((i) => i[1] === pathname) || (x.label === "Doctor management" && pathname.startsWith("/doctors/")));
+//     if (g) setGroup(g.label);
+//   }, [pathname]);
+//   const onDoctorPage = /^\/doctors\/[^/]+$/.test(pathname) && !/\/(approved|activities|registrations)$/.test(pathname);
 //   return (
 //     <>
 //       {open && <button aria-label="Close sidebar" onClick={onClose} className="fixed inset-0 z-40 bg-navy/40 lg:hidden" />}
@@ -88,7 +94,7 @@ export default function AdminSidebar({ open, onClose }) {
 //         <nav className="admin-scroll flex-1 overflow-y-auto px-3 py-5">
 //           {groups.map((g) => <div key={g.label} className="mt-2">
 //             <button onClick={() => setGroup(group === g.label ? "" : g.label)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-base font-bold text-white hover:bg-white/10"><g.icon size={18} /><span className="flex-1 text-left">{g.label}</span><ChevronRight size={16} className={group === g.label ? "rotate-90" : ""} /></button>
-//             {group === g.label && <div className="space-y-1 pl-2">{g.items.map(([label, path, Icon]) => <NavLink key={path} to={path} end onClick={onClose} className={link}><Icon size={16} />{label}</NavLink>)}</div>}
+//             {group === g.label && <div className="space-y-1 pl-2">{g.items.map(([label, path, Icon]) => <NavLink key={path} to={path} end onClick={onClose} className={(st) => link({ isActive: st.isActive || (path === (state?.from || "/doctors/registrations") && onDoctorPage) })}><Icon size={16} />{label}</NavLink>)}</div>}
 //           </div>)}
 //         </nav>
 //         <div className="shrink-0 border-t border-white/10 p-4">

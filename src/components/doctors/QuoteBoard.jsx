@@ -112,8 +112,12 @@ export default function QuoteBoard({ doctor, requests, onChange }) {
 
 
 
+
+
+
 // import { useState } from "react";
-// import { ChevronRight, Search, Trash2, X } from "lucide-react";
+// import { ChevronRight, Search, Trash2 } from "lucide-react";
+// import CaseShell from "../common/CaseShell";
 // import StatusBadge from "../common/StatusBadge";
 // import { Grid, Section, entries, money, pretty, stamp } from "../common/DetailParts";
 // import { get, put } from "../../utils/storage";
@@ -173,21 +177,12 @@ export default function QuoteBoard({ doctor, requests, onChange }) {
 //     const r = cur, d = draft(r), m = r.mine, stage = stageOf(m), det = r.details || {}, v = det.vitals || {};
 //     const field = (k, label, ph, type = "text") => <input type={type} aria-label={label} placeholder={ph || label} className={input} value={d[k]} onChange={(e) => setD(r, { [k]: e.target.value })} />;
 //     const times = [...new Set([...slotsFor(d.date), d.time].filter(Boolean))];
-//     return <div className="fixed inset-0 z-[70] overflow-y-auto bg-navy/50 p-3 sm:p-6" onClick={() => setOpen("")}>
-//       <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-//         <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4"><div className="min-w-0"><h3 className="truncate text-lg font-extrabold text-navy">{personOf(r)}</h3><p className="truncate text-sm text-slate-500">{r.ref} · requested {stamp(r.createdAt)} · {(r.items || []).join(", ")}</p></div><div className="flex items-center gap-3"><StatusBadge status={badge(m)} /><button aria-label="Close" className="rounded-full p-2 hover:bg-slate-100" onClick={() => setOpen("")}><X size={18} /></button></div></header>
-//         <div className="grid lg:grid-cols-[1.15fr_1fr]">
-//           <div className="min-w-0 px-5 pb-5">
-//             <Section title="Patient"><Grid items={[["Name", r.patient?.name], ["Quotation for", det.quotationFor], ["Age", det.person?.age], ["Gender", det.person?.gender], ["Mobile", r.patient?.phone], ["Email", r.patient?.email], ["City", r.patient?.city]]} /></Section>
-//             <Section title="Treatment requested"><Grid items={[["Surgery / tests", (r.items || []).join(", ")], ...entries(det.treatment, ["items"]), ["Preferred date", r.date && pretty(r.date)]]} /></Section>
-//             <Section title="Previous and current treatment"><Grid items={entries(det.current)} /></Section>
-//             <Section title="Health history"><Grid items={entries(det.health)} /></Section>
-//             <Section title="Vitals"><Grid items={[["Height", v.height && v.height + " cm"], ["Weight", v.weight && v.weight + " kg"], ["BMI", v.bmi], ["Blood pressure", v.systolic && `${v.systolic}/${v.diastolic} mmHg`], ["Pulse", v.pulse && v.pulse + " bpm"], ["Sugar", v.sugar && `${v.sugar} mg/dL (${v.sugarType})`], ["SpO2", v.spo2 && v.spo2 + " %"], ["Temperature", v.temp]]} /></Section>
-//             <Section title="Documents"><ul className="space-y-1 text-sm">{(r.files || []).map((f, i) => <li key={i} className="rounded-lg bg-slate-50 px-3 py-2">📄 {f.name}{f.size ? ` · ${Math.round(f.size / 1024)} KB` : ""}</li>)}</ul>{!r.files?.length && <p className="text-sm text-slate-400">No documents uploaded.</p>}<p className="mt-2 text-xs text-slate-400">Only the doctor(s) chosen by the patient can see these.</p></Section>
-//             <Section title="Notes from patient"><Grid items={[["Notes", r.notes], ...entries(det.other, ["notes"])]} /></Section>
-//           </div>
-
-//           <aside className="min-w-0 space-y-5 border-t border-slate-200 bg-slate-50 p-5 lg:border-l lg:border-t-0">
+//     return <CaseShell onBack={() => setOpen("")} backLabel="Back to quote requests" title={personOf(r)} subtitle={`${r.ref} · requested ${stamp(r.createdAt)} · ${(r.items || []).join(", ")}`} badge={<StatusBadge status={badge(m)} />} start={["New", "Quoted", "Accepted", "Confirmed", "Completed"].includes(stage) ? "Quote" : "Patient"} tabs={[
+//       { name: "Patient", node: <div><Section title="Patient"><Grid items={[["Quotation for", det.quotationFor], ...entries(det.person)]} /></Section><Section title="Notes from patient"><Grid items={[["Notes", r.notes], ...entries(det.other, ["notes"])]} /></Section></div> },
+//       { name: "Treatment", node: <div><Section title="Treatment requested"><Grid items={[["Surgery / tests", (r.items || []).join(", ")], ...entries(det.treatment, ["items"]), ["Preferred date", r.date && pretty(r.date)]]} /></Section><Section title="Previous and current treatment"><Grid items={entries(det.current)} /></Section></div> },
+//       { name: "Health and vitals", node: <div><Section title="Health history"><Grid items={entries(det.health)} /></Section><Section title="Vitals"><Grid items={[["Height", v.height && v.height + " cm"], ["Weight", v.weight && v.weight + " kg"], ["BMI", v.bmi], ["Blood pressure", v.systolic && `${v.systolic}/${v.diastolic} mmHg`], ["Pulse", v.pulse && v.pulse + " bpm"], ["Sugar", v.sugar && `${v.sugar} mg/dL (${v.sugarType})`], ["SpO2", v.spo2 && v.spo2 + " %"], ["Temperature", v.temp]]} /></Section></div> },
+//       { name: "Documents", node: <div><Section title="Documents"><ul className="space-y-1 text-sm">{(r.files || []).map((f, i) => <li key={i} className="rounded-lg bg-slate-50 px-3 py-2">📄 {f.name}{f.size ? ` · ${Math.round(f.size / 1024)} KB` : ""}</li>)}</ul>{!r.files?.length && <p className="text-sm text-slate-400">No documents uploaded.</p>}<p className="mt-2 text-xs text-slate-400">Only the doctor(s) chosen by the patient can see these.</p></Section></div> },
+//       { name: "Quote", node: <div className="mx-auto max-w-3xl space-y-5">
 //             {m.amount && <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200"><p className="text-xs font-semibold uppercase text-slate-400">Quote sent</p><p className="text-2xl font-extrabold text-brand">{money(m.amount)}</p>
 //               {m.breakdown?.length > 0 && <ul className="mt-2 divide-y divide-slate-100 text-sm">{m.breakdown.map((b) => <li key={b.item} className="flex justify-between py-1.5"><span>{b.item}</span><b>{b.amount ? money(b.amount) : "Included"}</b></li>)}</ul>}
 //               <p className="mt-2 text-sm text-slate-600">{m.note}</p><p className="mt-1 text-xs text-slate-400">{[m.stay && `Stay: ${m.stay}`, m.recovery && `Recovery: ${m.recovery}`, m.validTill && `Valid till ${pretty(m.validTill)}`].filter(Boolean).join(" · ")}</p></div>}
@@ -209,11 +204,11 @@ export default function QuoteBoard({ doctor, requests, onChange }) {
 
 //             {m.timeline?.length > 0 && <div><h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-brand">Progress</h4><ul className="space-y-2 border-l-4 border-brand pl-3 text-sm">{[...m.timeline].reverse().map((t, i) => <li key={i}><b className="text-navy">{t.action}</b> <span className="text-slate-400">{stamp(t.at)}</span>{t.note && <p className="text-slate-600">{t.note}</p>}</li>)}</ul></div>}
 //             <div className="text-right"><button className="inline-flex items-center gap-2 text-sm font-semibold text-[#E64B36]" onClick={() => remove(r)}><Trash2 size={16} />Remove from this doctor</button></div>
-//           </aside>
-//         </div>
-//       </div>
-//     </div>;
+//       </div> },
+//     ]} />;
 //   };
+
+//   if (cur) return popup();
 
 //   return <div>
 //     <div className="mb-4 flex flex-wrap gap-2">{TABS.map((t) => <button key={t} onClick={() => { setTab(t); setPage(1); }} className={`rounded-full px-5 py-2.5 font-semibold transition ${t === tab ? "bg-brand text-white" : "bg-white text-navy ring-1 ring-slate-200 hover:bg-brand-light"}`}>{t} ({rows.filter((r) => inTab(r, t)).length})</button>)}</div>
@@ -221,6 +216,7 @@ export default function QuoteBoard({ doctor, requests, onChange }) {
 //     <div className="space-y-2">{shown.map((r) => <button key={r.ref} onClick={() => setOpen(r.ref)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-brand hover:bg-brand-light/40"><span className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-light font-extrabold text-brand">{personOf(r)[0]}</span><span className="min-w-0"><b className="block truncate text-navy">{personOf(r)} <small className="font-normal text-slate-400">· {r.ref}</small></b><span className="block truncate text-sm text-slate-500">{(r.items || []).join(", ")} · {pretty(r.createdAt)}{r.mine.amount ? ` · ${money(r.mine.amount)}` : ""}</span></span></span><span className="flex shrink-0 items-center gap-2"><StatusBadge status={badge(r.mine)} /><ChevronRight size={18} className="text-slate-400" /></span></button>)}
 //       {!shown.length && <p className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">No {tab.toLowerCase()} requests.</p>}</div>
 //     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm"><span>Showing {list.length ? (current - 1) * SIZE + 1 : 0}-{Math.min(current * SIZE, list.length)} of {list.length}</span><span className="flex items-center gap-2"><button className="admin-btn-outline" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button><b>{current}/{pages}</b><button className="admin-btn-outline" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</button></span></div>
-//     {cur && popup()}
 //   </div>;
 // }
+
+

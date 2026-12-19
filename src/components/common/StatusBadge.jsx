@@ -50,6 +50,7 @@ export default function StatusBadge({ status = "" }) {
 
 
 
+
 // const tone = {
 //   approved: "green",
 //   active: "green",
@@ -60,6 +61,12 @@ export default function StatusBadge({ status = "" }) {
 //   pending: "amber",
 //   awaiting: "amber",
 //   upcoming: "blue",
+//   new: "amber",
+//   quoted: "blue",
+//   accepted: "green",
+//   scheduled: "violet",
+//   closed: "slate",
+//   confirmed: "green",
 //   fixed: "blue",
 //   continuous: "violet",
 //   submitted: "blue",
